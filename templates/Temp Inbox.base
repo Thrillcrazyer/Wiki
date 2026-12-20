@@ -1,0 +1,59 @@
+filters:
+  and:
+    - file.inFolder("temp")
+    - file.ext == "md"
+
+properties:
+  file.name:
+    displayName: "Note"
+  tags:
+    displayName: "Tags"
+  categories:
+    displayName: "Categories"
+  author:
+    displayName: "Author"
+  source:
+    displayName: "Source"
+  created:
+    displayName: "Created"
+
+views:
+  - type: table
+    name: "All Temp"
+    order:
+      - file.name
+      - tags
+      - categories
+      - created
+    sort:
+      - property: created
+        direction: DESC
+
+  - type: table
+    name: "Sessions"
+    filters:
+      and:
+        - file.hasTag("session")
+    order:
+      - file.name
+      - tags
+      - categories
+      - created
+    sort:
+      - property: created
+        direction: DESC
+
+  - type: table
+    name: "Papers in Temp"
+    filters:
+      and:
+        - file.hasTag("Paper")
+    order:
+      - file.name
+      - author
+      - source
+      - categories
+      - created
+    sort:
+      - property: created
+        direction: DESC

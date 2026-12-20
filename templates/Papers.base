@@ -1,0 +1,49 @@
+filters:
+  and:
+    - file.hasTag("Paper")
+    - file.ext == "md"
+
+properties:
+  file.name:
+    displayName: "Note"
+  title:
+    displayName: "Title"
+  author:
+    displayName: "Author"
+  source:
+    displayName: "Source"
+  categories:
+    displayName: "Categories"
+  tags:
+    displayName: "Tags"
+  link:
+    displayName: "Link"
+  zotero:
+    displayName: "Zotero"
+  created:
+    displayName: "Created"
+
+views:
+  - type: table
+    name: "All Papers"
+    order:
+      - file.name
+      - author
+      - source
+      - categories
+      - tags
+      - created
+    sort:
+      - property: created
+        direction: DESC
+
+  - type: cards
+    name: "Paper Cards"
+    order:
+      - file.name
+      - author
+      - source
+      - categories
+    sort:
+      - property: created
+        direction: DESC
