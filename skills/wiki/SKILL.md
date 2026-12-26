@@ -31,10 +31,17 @@ All new notes (Modes A–D) are staged in `temp/` first, to be reviewed and move
   - Use Obsidian Callouts (`> [!info]`, `> [!warning]`, foldable `> [!note]-`) where they improve readability.
 - **Language & canonical terms**: Write prose in the user's language (e.g., Korean or English), **keeping standard technical/ML/CS terms in English** (e.g., `Diffusion`, `Flow Matching`, `Autoregression`, `Classifier-Free Guidance`, `Embedding`, `Latent`). Reuse the same canonical term consistently instead of mixing synonyms.
 - **Clean `## Memo` rule**: Across Modes A–D, leave `## Memo` with only `- ` (do NOT place placeholder `> ...` guide blockquotes under `## Memo`, so `> "..."` stays unambiguously reserved for Mode E inline revision directives).
+- **Explanation depth and audience**: Write for a fourth-year undergraduate majoring in Artificial Intelligence (or equivalent domain reader). Assume familiarity with linear algebra, probability, and introductory machine learning. Introduce topic-specific terms, notation, and assumptions as they arise. Explain each central concept or claim in enough detail for the reader to follow how it works and why it matters. Anchor the explanation in a concrete case, worked example, or verified result; label illustrative numbers as hypothetical and cite empirical results. For key equations, define the symbols and show how important steps connect.
+- **Visual figures & images (download-first, PDF crop fallback)**: Include key figures, diagrams, or tables when they genuinely aid understanding of the architecture, mechanism, or results (avoid decorative filler).
+  - **Mode-by-mode guidance**: **Mode A (Paper)** — prefer 1 core architecture/method figure + 1 key result plot/table; **Mode B (Knowledge Q&A)** — download a verified official diagram if available, otherwise use `mermaid`; **Mode D (YouTube)** — capture frames only when slides/equations are essential beyond the transcript.
+  - **Priority 1 — Web / external original image download**: When a reliable, directly accessible original image URL exists (e.g., arXiv HTML/source figure, official project page, docs, or technical blog), download the image into your vault's configured attachment folder (`.obsidian/app.json` `attachmentFolderPath`, e.g., `attachments/`) with a clean, collision-free filename (`<short-name>_<description>.<ext>`). Prefer `png`/`webp`/`jpg` over fragile external SVGs, and reuse an existing matching file in the attachment folder instead of re-downloading.
+  - **Priority 2 — PDF Figure/Table crop fallback**: If external download fails, is unavailable, or the source is a local/Zotero PDF (Mode A), use `python <skill-dir>/scripts/extract_figure.py --pdf <path> --page <N> --bbox x0 y0 x1 y1 --auto-trim --output <dest.png>` (or `--info` first to inspect page count/sizes; fallback to `pdftoppm` + `PIL` if `pymupdf` is unavailable).
+  - **Embed, verify & cite**: Visually inspect saved images before embedding, confirm captions and Figure numbers match the actual image content, embed locally via Obsidian wikilink `![[filename.ext]]` (or `![[filename.ext|650]]` for wide figures), and add a concise caption below (`*Figure 1. <description> (Source: [^1])*`) referencing `## References`. Do NOT hotlink fragile external URLs directly or leave placeholder/broken links. If neither download nor PDF crop is possible, omit the image and use a `mermaid` diagram or Markdown table where appropriate.
 
 ## Default Paths (Customize to Your Vault)
 
 - Staging output: `temp/`
+- Attachments / Images: configured `attachmentFolderPath` in `.obsidian/app.json` (e.g., `attachments/`)
 - Vault search scope: `Project/`, `LiteratureNotes/`, `Area/`, `Resource/`, `Archive/`, `temp/`
 - Templates: `Templates/`
 - Logs (optional): `logs/log.md`, `logs/tag.md`
@@ -272,7 +279,7 @@ aliases:
 > - **In-place integration**: Find every `> "..."` directive, research the vault (and external/paper sources as needed), and weave each answer cleanly into the surrounding section using Wikipedia-style inline links, English canonical terms, `obsidian-markdown` syntax, and `[^1]` footnotes.
 > - **Marker cleanup**: Remove each resolved `> "..."` directive once cleanly integrated. If a directive is ambiguous or lacks verifiable evidence, leave it in place and ask the user in chat.
 > - **Protect user notes**: Never delete regular `## Memo` entries or plain blockquotes (`> ...` without quotes).
-> - **Preserve `created`**: Keep `created` unchanged; update `tags`, `categories`, `aliases`, or `## References` only when new concepts/sources are added.
+> - **Preserve `created` & update `updated`**: Keep `created` unchanged; set or refresh `updated: YYYY-MM-DD HH:mm:ss` so Obsidian Bases (`.base`) dashboards can track revisions. Update `tags`, `categories`, `aliases`, or `## References` only when new concepts/sources are added.
 
 ## Procedure
 
@@ -296,6 +303,12 @@ aliases:
      2. Extract timestamped captions via `youtube-transcript-api >= 1.2.6` (`YouTubeTranscriptApi().fetch(video_id, languages=['ko', 'en'])`).
      3. If captions are unavailable or slides/equations matter, fall back to local media (`yt-dlp`) or clearly note metadata-only fallback.
    - **Inline Revision (Mode E)**: Locate and read the full target note across the vault, collect all `> "..."` directives, research and apply edits **in-place**, remove resolved directives, and log `wiki-revise`.
-4. **Search the vault broadly**: Search across `Project/`, `LiteratureNotes/`, `Area/`, `Resource/`, `Archive/`, and `temp/` for real notes to link inline and connect in `## Linking Point`.
-5. **Create or revise the note**: Save new notes in `temp/<Clean Title>.md` (Modes A–D) or edit in-place (Mode E).
-6. **Update logs & report concisely**: Append to `log.md` / `tag.md` (if used), and report the created/updated path, connected existing notes, applied tags/categories, and optional backlink suggestions without modifying other notes.
+4. **Search the vault broadly & check for duplicates**: Search across `Project/`, `LiteratureNotes/`, `Area/`, `Resource/`, `Archive/`, and `temp/` for real notes to link inline and connect in `## Linking Point`. For Modes A–D, if a note covering the exact same paper or topic already exists in the vault, **do NOT create a duplicate in `temp/`** — report the existing note path and ask the user whether to update it in-place via Mode E.
+5. **Collect & save key images (when applicable)**:
+   - Reuse an already saved matching file if present in the attachment folder.
+   - Otherwise try **web/external original image download** first (`png`/`webp`/`jpg` preferred, from arXiv HTML/source, official project page, docs, or blog) into your vault's configured `attachmentFolderPath` (`<short-name>_<description>.<ext>`).
+   - If web download fails, is unavailable, or the source is a local/Zotero PDF (Mode A), fall back to `scripts/extract_figure.py` to render/crop the target Figure/Table into the attachment folder (`<short-name>_figN.png`).
+   - Verify each saved image is valid, readable, and matches its caption and Figure number before embedding with `![[filename.ext]]` (or `![[filename.ext|650]]`) and a citation `[^1]`. Skip cleanly if no reliable image can be obtained.
+6. **Create or revise the note**: Save new notes in `temp/<Clean Title>.md` (Modes A–D) or edit in-place (Mode E, setting/refreshing `updated: YYYY-MM-DD HH:mm:ss` while preserving `created`).
+7. **Accuracy & completion check**: Verify table numbers, units, arXiv IDs/DOIs, URLs, and image captions/Figure numbers against the source. Confirm no duplicate note was created and no broken/placeholder/hotlinked images remain.
+8. **Update logs & report concisely**: Append to `log.md` / `tag.md` (if used), and report the created/updated path, connected existing notes, applied tags/categories, and optional backlink suggestions without modifying other notes.

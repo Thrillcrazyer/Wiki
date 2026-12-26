@@ -9,7 +9,8 @@ Instead of dumping isolated summaries, this skill searches your existing vault f
 ## Core Philosophy
 
 - **Wikipedia-style Inline Linking**: Links terms, papers, models, and projects right inside sentences (`[[Exact File Name|Natural Display]]`) instead of raw link lists.
-- **Vault-First & Non-Destructive**: Always searches your vault first; stages all new notes in `temp/` without touching existing notes (except Mode E on the specific note you ask to revise).
+- **Vault-First, Duplicate-Safe & Non-Destructive**: Always searches your vault first (avoids creating duplicates when a note already exists); stages all new notes in `temp/` without touching existing notes (except Mode E on the specific note you ask to revise, updating `updated` while preserving `created`).
+- **Figures & Visual Grounding**: Downloads verified original images from official/web sources into your vault's `attachmentFolderPath` first, and falls back to clean PDF Figure/Table cropping via `scripts/extract_figure.py` when needed.
 - **Obsidian Native**: Built for **Obsidian Flavored Markdown** (Properties, `aliases`, Callouts, Footnotes `[^1]`, section links `[[Note#Heading]]`) and **Obsidian Bases** (`.base` dynamic dashboards).
 - **Cross-Agent Ready**: Works identically in **Claude Code** (`.claude/skills/`), **Antigravity (AGY)**, and **Codex CLI** (`.agents/skills/`).
 
@@ -35,7 +36,8 @@ obsidian-wiki-skill/
 │   └── wiki/
 │       ├── SKILL.md                  # Main agent skill specification (Modes A–E)
 │       └── scripts/
-│           └── zotero_lookup.py      # Zero-dependency, read-only Zotero SQLite lookup + deep links
+│           ├── zotero_lookup.py      # Zero-dependency, read-only Zotero SQLite lookup + deep links
+│           └── extract_figure.py     # PDF page render / normalized bbox Figure & Table cropper
 └── templates/
     ├── Paper Review Template.md      # Frontmatter template for Mode A
     ├── Knowledge Note Template.md    # Frontmatter template for Modes B/C
@@ -57,6 +59,16 @@ cp -r skills/wiki <YOUR_VAULT>/.agents/skills/wiki
 ### Claude Code
 ```bash
 cp -r skills/wiki <YOUR_VAULT>/.claude/skills/wiki
+```
+
+> **Tip**: If you use both `.agents/skills/` and `.claude/skills/`, keep them in sync after editing `SKILL.md` or scripts (or symlink one to the other).
+
+### Extracting Figures from Local PDFs (Mode A Fallback)
+When direct web image download is unavailable, `extract_figure.py` renders a PDF page or crops a normalized bounding box (`x0 y0 x1 y1` in `[0, 1]`) into your vault's `attachmentFolderPath` (requires `pymupdf`; optional `pillow` for `--auto-trim`):
+
+```bash
+python skills/wiki/scripts/extract_figure.py --pdf paper.pdf --info
+python skills/wiki/scripts/extract_figure.py --pdf paper.pdf --page 2 --bbox 0.05 0.08 0.95 0.52 --auto-trim --output attachments/paper_fig1.png
 ```
 
 ### Optional Companion Skills (Recommended)
