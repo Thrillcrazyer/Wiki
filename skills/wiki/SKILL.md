@@ -23,7 +23,7 @@ All new notes (Modes A–D) are staged in `temp/` first, to be reviewed and move
 - **Template fidelity**: Follow your vault's frontmatter conventions (`created`, `tags`, `categories`, `aliases`; adapt property names if your vault uses a custom key).
 - **Stage in `temp/`**: Save every newly created note (Modes A–D) in `temp/` using clean titles without date prefixes. Put timestamps only in `created: YYYY-MM-DD HH:mm:ss`.
 - **Non-destructive linking**: Do NOT modify other existing notes automatically. Insert rich links in the new note, and only suggest backlink/index updates for user approval. *(Exception: in **Mode E**, edit only the specific target note requested by the user, preserving all regular user edits and `## Memo` entries.)*
-- **Wikipedia-style inline linking**: Link specific terms, models, methods, papers, and project names **directly inside prose sentences** like Wikipedia — not just in a separate link list at the bottom.
+- **Wikipedia-style inline linking (link instead of re-explaining)**: Link specific terms, models, methods, papers, and project names **directly inside prose sentences** like Wikipedia — not just in a separate link list at the bottom. **Do NOT over-explain or write parenthetical textbook definitions for standard concept terms**; simply link them directly (`[[Concept]]`) so notes stay concise and modular, keeping detailed prose for the note's actual subject.
 - **Obsidian Flavored Markdown (`obsidian-markdown`)**:
   - Add helpful `aliases` in frontmatter (remember internal links still resolve by filename: `[[Real Name|Alias]]`).
   - Escape wikilink aliases inside Markdown tables as `[[Note\|Alias]]` and always leave a blank line before tables.
@@ -31,7 +31,7 @@ All new notes (Modes A–D) are staged in `temp/` first, to be reviewed and move
   - Use Obsidian Callouts (`> [!info]`, `> [!warning]`, foldable `> [!note]-`) where they improve readability.
 - **Language & canonical terms**: Write prose in the user's language (e.g., Korean or English), **keeping standard technical/ML/CS terms in English** (e.g., `Diffusion`, `Flow Matching`, `Autoregression`, `Classifier-Free Guidance`, `Embedding`, `Latent`). Reuse the same canonical term consistently instead of mixing synonyms.
 - **Clean `## Memo` rule**: Across Modes A–D, leave `## Memo` with only `- ` (do NOT place placeholder `> ...` guide blockquotes under `## Memo`, so `> "..."` stays unambiguously reserved for Mode E inline revision directives).
-- **Explanation depth and audience**: Write for a fourth-year undergraduate majoring in Artificial Intelligence (or equivalent domain reader). Assume familiarity with linear algebra, probability, and introductory machine learning. Introduce topic-specific terms, notation, and assumptions as they arise. Explain each central concept or claim in enough detail for the reader to follow how it works and why it matters. Anchor the explanation in a concrete case, worked example, or verified result; label illustrative numbers as hypothetical and cite empirical results. For key equations, define the symbols and show how important steps connect.
+- **Explanation depth and audience**: Write for a fourth-year undergraduate majoring in Artificial Intelligence (or equivalent domain reader). Assume familiarity with linear algebra, probability, and introductory machine learning. Focus deep explanation and worked examples on the **note's central new idea/mechanism** — for standard background concepts, link them directly (`[[Concept]]`) instead of expanding definitions inline. Explain why the central idea works and anchor it in a concrete case, worked example, or verified result (label illustrative numbers as hypothetical and cite empirical results). For key equations, define the symbols and show how important steps connect.
 - **Visual figures & images (download-first, PDF crop fallback)**: Include key figures, diagrams, or tables when they genuinely aid understanding of the architecture, mechanism, or results (avoid decorative filler).
   - **Mode-by-mode guidance**: **Mode A (Paper)** — prefer 1 core architecture/method figure + 1 key result plot/table; **Mode B (Knowledge Q&A)** — download a verified official diagram if available, otherwise use `mermaid`; **Mode D (YouTube)** — capture frames only when slides/equations are essential beyond the transcript.
   - **Priority 1 — Web / external original image download**: When a reliable, directly accessible original image URL exists (e.g., arXiv HTML/source figure, official project page, docs, or technical blog), download the image into your vault's configured attachment folder (`.obsidian/app.json` `attachmentFolderPath`, e.g., `attachments/`) with a clean, collision-free filename (`<short-name>_<description>.<ext>`). Prefer `png`/`webp`/`jpg` over fragile external SVGs, and reuse an existing matching file in the attachment folder instead of re-downloading.
@@ -141,30 +141,36 @@ aliases:
 
 > **Shared formatting rules across Modes A–D**:
 > - Do NOT duplicate the filename as a top-level `# Title` heading.
-> - Start with `## Abstract` and keep all section headings in **English**.
+> - Start with a Wikipedia-style lead section **`## Abstract`** (2–4 concise sentences covering **problem → core idea → delta vs. prior work → significance**) and keep all section headings in **English**.
 > - Do NOT write top metadata bullets for `Author`, `Venue`, `Keywords`, or `Related Notes` — authors/source belong in frontmatter (`author` as `"[[Name]]"` without affiliation), keywords in `tags`, and related notes in inline links + `## Linking Point`.
 
 ### Mode A: Detailed Paper Review
 
 ```markdown
 ## Abstract
-<1–2 sentences summarizing problem, core method, and key takeaway, with inline [[wikilinks]] and [^1] footnotes.>
+<Wikipedia-style lead (2–4 sentences): problem, core idea, delta vs. prior work, and significance, with inline [[wikilinks]] and [^1] footnotes.>
 
 ## Introduction
-- Concrete limitations of prior approaches and problem setup (inline [[wikilinks]] and `[^1]` citations).
-- Why this problem matters and where existing methods break down.
+- Concrete problem setup and why it matters (inline [[wikilinks]] and `[^1]` citations).
+
+## Background & Prior Work
+- Trace the prior-work lineage: *Approach A (limitation) → Approach B (limitation) → where this paper sits*, linking [[Prior Papers]] and [[Methods]] directly instead of re-explaining background concepts.
+- Include a compact comparison table (blank line before table, escape pipes `[[Note\|Alias]]`) showing what changes relative to key predecessors.
 
 ## Method
-### 1. Problem Formulation
+### 1. Intuition & Design Choices
+- 2–3 lines on why the authors chose this design over obvious alternatives.
+### 2. Problem Formulation
 - Inputs/outputs, objective, assumptions, and key notation.
-### 2. Core Mechanism
+### 3. Core Mechanism
 - Algorithmic steps, key equations (`$$ ... $$`), loss terms, and train/inference differences in detail.
-- Contrast directly against related methods via inline [[wikilinks]].
+- Walk through a minimal concrete/toy example (label hypothetical numbers explicitly) so the reader can trace one step directly.
 
 ## Experiment
 - **Datasets / Benchmarks**: ...
 - **Baselines**: ...
 - **Main Results**: Quantitative results, comparison tables (blank line before table, escape pipes `[[Note\|Alias]]`), and key ablations.
+- **What this proves / doesn't prove**: One concise takeaway line separating demonstrated claims from untested gaps.
 
 ## Limitation & Discussion
 - Explicit or structural limitations, open questions, and practical caveats (use `> [!warning]` callouts where helpful).
@@ -186,17 +192,20 @@ aliases:
 
 ```markdown
 ## Abstract
-<1–2 sentence core answer with inline [[wikilinks]] and [^1] footnotes.>
+<Wikipedia-style lead (2–4 sentences): core answer/definition, problem solved, delta vs. neighboring concepts, and significance, with inline [[wikilinks]] and [^1] footnotes.>
 
 ## Overview
-- Motivation, background, and intuitive contrast with neighboring concepts.
+- Origin, historical development, and predecessor concepts (brief lineage with inline [[wikilinks]]).
 
 ## Core Concepts
 ### 1. <Subheading>
-- Equations (`$$ ... $$`), step-by-step flow, Mermaid diagrams, or comparison tables.
+- Equations (`$$ ... $$`), minimal worked example, step-by-step flow, Mermaid diagrams, or comparison tables. Link standard terms directly (`[[Concept]]`) rather than over-explaining them.
+
+## Contrast & Boundaries
+- Distinguish from easily confused concepts (comparison table where helpful), common misconceptions, and conditions where it breaks down.
 
 ## Applications
-- Practical use cases, conditions where it works well vs fails, and trade-offs.
+- Practical use cases and trade-offs.
 
 ## Linking Point
 *(Include only when directly connected real vault notes exist.)*
@@ -218,16 +227,19 @@ aliases:
 > 메모: [[AGY]] [ @ gpu-server ] | YYYY-MM-DD HH:MM ~ HH:MM
 
 ## Abstract
-<1–2 sentences summarizing what was explored, decided, or built, with rich inline [[wikilinks]].>
+<Wikipedia-style lead (2–4 sentences): what was explored, decided, or built, with rich inline [[wikilinks]].>
 
 ## Question & Goal
 - Original question, goal, or experiment objective.
 
-## Summary
-- Key progression, trade-offs evaluated, metrics/tables, and final decisions with maximum inline [[wikilinks]].
+## Decisions & Trade-offs
+- Focus on **what was chosen, why, and which alternatives were rejected** (table or concise bullets) with maximum inline [[wikilinks]].
 
 ## Output
 - Files, checkpoints, scripts, or artifacts created/modified (omit if none).
+
+## Open Questions / Next Steps
+- Unresolved questions, failed attempts worth remembering, or concrete next actions (omit if none).
 
 ## Linking Point
 *(Include only when directly connected real vault notes exist.)*
@@ -254,10 +266,10 @@ aliases:
 - Problem, context, and structure of the video with inline `[MM:SS](https://youtu.be/<id>?t=<sec>)` links.
 
 ## Key Takeaways
-- **<Point 1>** ([00:23](https://youtu.be/<id>?t=23)): Detailed explanation with inline [[wikilinks]] and timestamp links.
+- **<Claim 1>** ([00:23](https://youtu.be/<id>?t=23)): Core claim → supporting evidence/example (`[내용](https://youtu.be/<id>?t=<sec>)`) → one-line implication (link concepts directly via `[[wikilinks]]`).
 
-## Timeline
-- [00:00](https://youtu.be/<id>?t=0) — <Segment summary>
+> [!note]- Timeline
+> - [00:00](https://youtu.be/<id>?t=0) — <Segment summary>
 
 ## Linking Point
 *(Include only when directly connected real vault notes exist.)*
@@ -279,7 +291,7 @@ aliases:
 > - **In-place integration**: Find every `> "..."` directive, research the vault (and external/paper sources as needed), and weave each answer cleanly into the surrounding section using Wikipedia-style inline links, English canonical terms, `obsidian-markdown` syntax, and `[^1]` footnotes.
 > - **Marker cleanup**: Remove each resolved `> "..."` directive once cleanly integrated. If a directive is ambiguous or lacks verifiable evidence, leave it in place and ask the user in chat.
 > - **Protect user notes**: Never delete regular `## Memo` entries or plain blockquotes (`> ...` without quotes).
-> - **Preserve `created` & update `updated`**: Keep `created` unchanged; set or refresh `updated: YYYY-MM-DD HH:mm:ss` so Obsidian Bases (`.base`) dashboards can track revisions. Update `tags`, `categories`, `aliases`, or `## References` only when new concepts/sources are added.
+> - **Preserve `created` & update `updated`**: Keep `created` unchanged; set or refresh `updated: YYYY-MM-DD HH:mm:ss` so Obsidian Bases (`.base`) dashboards can track revisions. Optionally append a one-line entry inside a foldable `> [!note]- Revision Log` callout at the bottom (`- YYYY-MM-DD: summary of resolved directive`). Update `tags`, `categories`, `aliases`, or `## References` only when new concepts/sources are added.
 
 ## Procedure
 
